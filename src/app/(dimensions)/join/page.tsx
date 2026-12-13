@@ -7,7 +7,8 @@ const CANONICAL = 'https://mc-ctec.org/join/';
 const { join, respawn, nav } = zhTW.dimensions;
 
 export const metadata: Metadata = {
-  title: '如何加入雲鎮工藝｜紅石・建築・後勤審核制 Minecraft 伺服器 | CloudTown',
+  title:
+    '如何加入雲鎮工藝｜紅石・建築・後勤審核制 Minecraft 伺服器 | CloudTown',
   description: `${join.lead}${join.way}`,
   alternates: { canonical: CANONICAL },
   openGraph: {

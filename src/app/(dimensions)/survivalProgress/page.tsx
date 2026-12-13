@@ -24,10 +24,7 @@ export const metadata: Metadata = {
   },
 };
 
-const crumbs = [
-  { href: '/', label: nav.homeShort },
-  { label: progress.crumb },
-];
+const crumbs = [{ href: '/', label: nav.homeShort }, { label: progress.crumb }];
 
 export default function Page() {
   return (
