@@ -23,8 +23,20 @@ export const resources = {
 
 const LANGUAGE_STORAGE_KEY = 'i18nextLng';
 
-/** Language rendered at build time; matches `<html lang>`. */
+/** Language rendered at build time. */
 export const DEFAULT_LANGUAGE = 'zh';
+
+/**
+ * The site's code for a language asked for under any name, or nothing if the site does not have it. The code
+ * is also a folder of static-data, so no other may get through: `zh-Hant` there is a 404.
+ */
+const toSiteLanguage = (asked: string): keyof typeof resources | undefined => {
+  const [base, region] = asked.toLowerCase().split(/[-_]/);
+  if (base === 'en') return 'en';
+  if (base !== 'zh') return undefined;
+  if (!region) return 'zh';
+  return ['hans', 'cn', 'sg', 'my'].includes(region) ? 'zh_CN' : 'zh_TW';
+};
 
 const initI18n = () => {
   if (i18n.isInitialized) {
@@ -43,7 +55,9 @@ const initI18n = () => {
       debug: false,
       initImmediate: false,
       detection: {
-        order: ['querystring', 'localStorage', 'htmlTag'],
+        // Not the htmlTag: `<html lang>` says what the page was served as (a tag like `zh-Hant`), not what
+        // the reader chose.
+        order: ['querystring', 'localStorage'],
         lookupQuerystring: 'lang',
         lookupLocalStorage: LANGUAGE_STORAGE_KEY,
         // Caching is done in detectLanguage; caching here would store the
@@ -60,11 +74,15 @@ const initI18n = () => {
 };
 
 /**
- * Switch to the visitor's language (querystring > localStorage > html lang).
+ * Switch to the visitor's language (querystring > localStorage > the default).
  * Must only be called on the client.
  */
 export const detectLanguage = () => {
-  const detected = i18n.services.languageDetector?.detect();
+  // every one found, best first
+  const detected = [i18n.services.languageDetector?.detect() ?? []]
+    .flat()
+    .map(toSiteLanguage)
+    .find(Boolean);
   i18n.changeLanguage(detected ?? DEFAULT_LANGUAGE).then(() => {
     localStorage.setItem(LANGUAGE_STORAGE_KEY, i18n.language);
     i18n.on('languageChanged', (lng) =>
